@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mon Cahier de Recettes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+:root{
+  --sauge:#8fa887;--sauge-dk:#5c7257;--sauge-lt:#d4e0cf;--sauge-pale:#eef3ec;
+  --ocre:#c8955a;--ocre-lt:#e8c99a;--ocre-pale:#faf4eb;
+  --ink:#2e2d28;--ink-mid:#6b6760;--ink-soft:#a09d96;
+  --bg:#faf8f4;--white:#ffffff;--line:#e4dfd6;--red:#c0392b;
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.65;}
+
+/* HEADER */
+.site-header{padding:3.5rem 2rem 2rem;text-align:center;background:var(--bg);}
+.header-squiggle{display:block;margin:0 auto .8rem;width:48px;opacity:.5;}
+.header-title{font-family:'Outfit',sans-serif;font-size:clamp(2.4rem,7vw,3.8rem);font-weight:600;color:var(--sauge-dk);line-height:1;letter-spacing:-.01em;}
+.header-title span{color:var(--ocre);}
+.header-rule{display:flex;align-items:center;gap:1rem;max-width:320px;margin:1rem auto .8rem;}
+.header-rule::before,.header-rule::after{content:'';flex:1;height:1px;background:var(--sauge-lt);}
+.header-leaf{font-size:.85rem;color:var(--sauge);}
+.header-sub{font-size:.82rem;color:var(--ink-soft);font-weight:300;font-style:italic;letter-spacing:.03em;}
+
+/* NAV */
+.nav-wrap{position:sticky;top:0;z-index:100;background:rgba(250,248,244,.96);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);}
+.nav-inner{display:flex;align-items:center;gap:.5rem;padding:0 1rem 0 .5rem;}
+.nav-scroll{overflow-x:auto;scrollbar-width:none;flex:1;}
+.nav-scroll::-webkit-scrollbar{display:none}
+.nav-list{display:flex;list-style:none;padding:0 .5rem;justify-content:flex-start;white-space:nowrap;}
+.nav-list a{display:flex;flex-direction:column;align-items:center;gap:.15rem;padding:.65rem .8rem;text-decoration:none;color:var(--ink-soft);font-size:.7rem;font-weight:400;letter-spacing:.04em;border-bottom:2px solid transparent;transition:color .2s,border-color .2s;}
+.nav-list a .ni{font-size:1.1rem;line-height:1;}
+.nav-list a:hover{color:var(--sauge-dk);}
+.nav-list a.active{color:var(--sauge-dk);border-bottom-color:var(--ocre);}
+.nav-search-wrap{flex-shrink:0;padding:.45rem 0;}
+.nav-search{border:1px solid var(--line);border-radius:20px;padding:.28rem .75rem .28rem 1.9rem;font-family:'DM Sans',sans-serif;font-size:.75rem;color:var(--ink);background:var(--white) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13' height='13' viewBox='0 0 24 24' fill='none' stroke='%23a09d96' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.35-4.35'/%3E%3C/svg%3E") no-repeat .6rem center;width:160px;outline:none;transition:border-color .15s,width .2s;}
+.nav-search:focus{border-color:var(--sauge);width:200px;}
+.nav-search::placeholder{color:var(--ink-soft);}
+@media(max-width:520px){.nav-search{width:110px;}.nav-search:focus{width:140px;}}
+
+/* TOOLBAR */
+.toolbar{max-width:860px;margin:0 auto;padding:.8rem 1.5rem .2rem;display:flex;align-items:center;justify-content:flex-end;gap:.6rem;}
+.sort-label{font-size:.72rem;color:var(--ink-soft);margin-right:.2rem;}
+.sort-btn{background:none;border:1px solid var(--line);border-radius:20px;padding:.25rem .75rem;font-family:'DM Sans',sans-serif;font-size:.72rem;color:var(--ink-soft);cursor:pointer;transition:border-color .15s,color .15s,background .15s;}
+.sort-btn.on,.sort-btn:hover{border-color:var(--sauge);color:var(--sauge-dk);background:var(--sauge-pale);}
+
+/* MAIN */
+.main{max-width:860px;margin:0 auto;padding:1.5rem 1.5rem 5rem;}
+.cat-section{margin-bottom:3.5rem;}
+.cat-head{display:flex;align-items:center;gap:.6rem;margin-bottom:1.4rem;}
+.cat-label{font-family:'Outfit',sans-serif;font-size:1.5rem;font-weight:600;color:var(--sauge-dk);line-height:1;}
+.cat-count{font-size:.7rem;color:var(--ink-soft);background:var(--sauge-pale);padding:.12rem .45rem;border-radius:20px;}
+.cat-line{flex:1;height:1px;background:var(--line);}
+.cat-actions{display:flex;gap:.2rem;flex-shrink:0;}
+.cat-action-btn{background:none;border:none;color:var(--ink-soft);font-size:.8rem;cursor:pointer;opacity:.45;padding:.2rem .3rem;border-radius:4px;transition:opacity .15s,color .15s;line-height:1;}
+.cat-action-btn:hover{opacity:1;}
+.cat-action-btn.del:hover{color:var(--red);}
+
+/* CARDS */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:.9rem;}
+.r-card{background:var(--white);border:1px solid var(--line);border-radius:8px;padding:1.1rem 1.2rem .9rem;cursor:pointer;transition:box-shadow .2s,transform .2s;position:relative;}
+.r-card:hover{box-shadow:0 4px 20px rgba(95,114,87,.12);transform:translateY(-2px);}
+.r-card:focus-visible{outline:2px solid var(--ocre);outline-offset:2px;}
+.r-name{font-size:.9rem;font-weight:500;color:var(--ink);line-height:1.35;margin-bottom:.45rem;}
+.r-meta{display:flex;gap:.5rem;font-size:.7rem;color:var(--ink-soft);font-weight:300;}
+.add-btn{background:var(--sauge-pale);border:1.5px dashed var(--sauge-lt);border-radius:8px;padding:1.1rem;display:flex;align-items:center;justify-content:center;gap:.4rem;font-family:'DM Sans',sans-serif;font-size:.77rem;color:var(--sauge);cursor:pointer;transition:background .18s,color .18s,border-color .18s;}
+.add-btn:hover{background:var(--sauge-lt);color:var(--sauge-dk);border-color:var(--sauge);}
+
+/* PANEL */
+.overlay{display:none;position:fixed;inset:0;background:rgba(46,45,40,.4);z-index:200;}
+.overlay.on{display:block;}
+.panel{position:fixed;top:0;right:0;bottom:0;width:min(500px,100vw);background:var(--bg);z-index:201;transform:translateX(100%);transition:transform .3s cubic-bezier(.4,0,.2,1);overflow-y:auto;display:flex;flex-direction:column;}
+.panel.on{transform:translateX(0);}
+.panel-band{background:var(--sauge-dk);padding:1.4rem;display:flex;align-items:flex-start;gap:.8rem;}
+.panel-head-txt{flex:1;}
+.p-title{font-family:'Outfit',sans-serif;font-size:1.4rem;font-weight:600;color:var(--ocre-pale);line-height:1.1;}
+.p-cat{font-size:.7rem;color:var(--sauge-lt);margin-top:.2rem;letter-spacing:.06em;}
+.p-hbtns{display:flex;gap:.4rem;flex-shrink:0;}
+.p-hbtn{background:rgba(255,255,255,.12);border:none;color:var(--sauge-lt);font-size:.75rem;cursor:pointer;border-radius:5px;padding:.3rem .6rem;transition:background .15s,color .15s;white-space:nowrap;}
+.p-hbtn:hover{background:rgba(255,255,255,.22);color:var(--white);}
+.p-hbtn.del:hover{background:rgba(192,57,43,.5);color:var(--white);}
+.p-body{padding:1.3rem 1.4rem 2rem;}
+.p-meta{display:flex;gap:1.6rem;margin-bottom:1.2rem;padding-bottom:1rem;border-bottom:1px solid var(--line);}
+.pmi strong{display:block;font-size:.85rem;font-weight:500;color:var(--ink);}
+.pmi small{font-size:.68rem;color:var(--ink-soft);}
+.p-sec{font-family:'Outfit',sans-serif;font-size:1.05rem;font-weight:600;color:var(--sauge-dk);margin-bottom:.6rem;margin-top:1.2rem;}
+.p-sec:first-of-type{margin-top:0;}
+.ing-ul{list-style:none;}
+.ing-ul li{display:flex;justify-content:space-between;align-items:baseline;padding:.26rem 0;font-size:.84rem;border-bottom:1px dashed var(--line);gap:1rem;}
+.ing-ul li:last-child{border:none;}
+.iqty{color:var(--ocre);font-weight:500;font-size:.78rem;white-space:nowrap;}
+.steps-ol{list-style:none;}
+.steps-ol li{display:grid;grid-template-columns:1.5rem 1fr;gap:.45rem;margin-bottom:.8rem;font-size:.84rem;line-height:1.65;}
+.sn{font-family:'Outfit',sans-serif;color:var(--ocre);font-size:.95rem;font-weight:600;padding-top:.05rem;}
+.p-note{margin-top:1.1rem;background:var(--ocre-pale);border-radius:6px;padding:.8rem .9rem .8rem 1.8rem;font-size:.79rem;font-style:italic;color:var(--ink-mid);line-height:1.65;position:relative;}
+.p-note::before{content:'"';font-family:'Outfit',sans-serif;font-size:2.2rem;color:var(--ocre-lt);position:absolute;top:-.2rem;left:.5rem;line-height:1;}
+
+/* MODAL */
+.modal-wrap{display:none;position:fixed;inset:0;background:rgba(46,45,40,.5);z-index:300;align-items:center;justify-content:center;padding:1rem;}
+.modal-wrap.on{display:flex;}
+.modal{background:var(--white);border-radius:10px;width:100%;max-width:520px;max-height:92vh;overflow-y:auto;}
+.m-head{background:var(--sauge-dk);border-radius:10px 10px 0 0;padding:1rem 1.3rem;display:flex;align-items:center;justify-content:space-between;}
+.m-head h2{font-family:'Outfit',sans-serif;font-size:1.2rem;font-weight:600;color:var(--ocre-pale);}
+.m-xbtn{background:none;border:none;color:var(--sauge-lt);font-size:1.1rem;cursor:pointer;}
+.m-body{padding:1.2rem 1.3rem 1.5rem;}
+.fg{margin-bottom:.85rem;}
+.fg label{display:block;font-size:.72rem;font-weight:500;color:var(--ink-mid);margin-bottom:.28rem;letter-spacing:.03em;}
+.fg input,.fg select,.fg textarea{width:100%;padding:.5rem .7rem;border:1px solid var(--line);border-radius:6px;background:var(--bg);font-family:'DM Sans',sans-serif;font-size:.84rem;color:var(--ink);outline:none;}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--sauge);background:var(--white);}
+.fg textarea{resize:vertical;min-height:75px;}
+.fg-hint{font-size:.68rem;color:var(--ink-soft);margin-top:.18rem;}
+.fg-row{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;}
+.m-save{width:100%;margin-top:.5rem;background:var(--sauge-dk);color:var(--ocre-pale);border:none;border-radius:6px;padding:.7rem;font-family:'DM Sans',sans-serif;font-size:.84rem;font-weight:500;cursor:pointer;letter-spacing:.04em;transition:background .18s;}
+.m-save:hover{background:var(--sauge);}
+
+/* ADD CAT */
+.add-cat-wrap{text-align:center;margin:-.5rem 0 2rem;}
+.add-cat-btn{background:none;border:1px dashed var(--line);border-radius:20px;padding:.32rem .9rem;font-family:'DM Sans',sans-serif;font-size:.73rem;color:var(--ink-soft);cursor:pointer;transition:border-color .18s,color .18s;}
+.add-cat-btn:hover{border-color:var(--sauge);color:var(--sauge-dk);}
+
+/* FOOTER */
+.site-footer{text-align:center;padding:1.6rem;font-size:.7rem;color:var(--ink-soft);border-top:1px solid var(--line);}
+@media(max-width:520px){.fg-row{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <svg class="header-squiggle" viewBox="0 0 48 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <path d="M2 8 C8 2, 14 14, 20 8 S34 2, 40 8 S46 14, 48 8" stroke="#8fa887" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+  </svg>
+  <h1 class="header-title">mon cahier de <span>recettes</span></h1>
+  <div class="header-rule"><span class="header-leaf">❧</span></div>
+  <p class="header-sub">mes meilleures recettes, réunies en un seul endroit</p>
+</header>
+
+<div class="nav-wrap">
+  <div class="nav-inner">
+    <div class="nav-scroll">
+      <ul class="nav-list" id="navList"></ul>
+    </div>
+    <div class="nav-search-wrap">
+      <input class="nav-search" id="searchInput" type="search" placeholder="rechercher…" aria-label="Rechercher une recette">
+    </div>
+  </div>
+</div>
+
+<div class="toolbar">
+  <span class="sort-label">trier :</span>
+  <button class="sort-btn on" id="sortDate">par ajout</button>
+  <button class="sort-btn" id="sortAlpha">A → Z</button>
+</div>
+
+<main class="main" id="main"></main>
+
+<footer class="site-footer">vos recettes sont sauvegardées dans votre navigateur</footer>
+
+<div class="overlay" id="ov"></div>
+<aside class="panel" id="panel" role="dialog" aria-modal="true" aria-label="Recette">
+  <div class="panel-band">
+    <div class="panel-head-txt">
+      <h2 class="p-title" id="pTitle"></h2>
+      <p class="p-cat" id="pCat"></p>
+    </div>
+    <div class="p-hbtns" id="pHBtns"></div>
+    <button class="p-hbtn" id="pClose" aria-label="Fermer" style="padding:.3rem .5rem;">✕</button>
+  </div>
+  <div class="p-body" id="pBody"></div>
+</aside>
+
+<div class="modal-wrap" id="mWrap" role="dialog" aria-modal="true" aria-label="Recette">
+  <div class="modal">
+    <div class="m-head">
+      <h2 id="mTitle">nouvelle recette</h2>
+      <button class="m-xbtn" id="mClose" aria-label="Fermer">✕</button>
+    </div>
+    <div class="m-body">
+      <form id="rForm" novalidate>
+        <input type="hidden" id="rId">
+        <div class="fg">
+          <label for="rN">Nom de la recette</label>
+          <input id="rN" type="text" placeholder="ex. Tarte aux poireaux et chèvre" required>
+        </div>
+        <div class="fg">
+          <label for="rC">Catégorie</label>
+          <select id="rC" required></select>
+        </div>
+        <div class="fg-row">
+          <div class="fg">
+            <label for="rT">Temps de préparation</label>
+            <input id="rT" placeholder="ex. 45 min">
+          </div>
+          <div class="fg">
+            <label for="rP">Portions</label>
+            <input id="rP" placeholder="ex. 4 personnes">
+          </div>
+        </div>
+        <div class="fg">
+          <label for="rI">Ingrédients</label>
+          <textarea id="rI" rows="5" placeholder="Farine : 300 g&#10;Levure : 1 sachet&#10;Sel : 1 pincée" required></textarea>
+          <p class="fg-hint">Une ligne par ingrédient — Ingrédient : quantité</p>
+        </div>
+        <div class="fg">
+          <label for="rS">Étapes</label>
+          <textarea id="rS" rows="5" placeholder="Mélanger la farine et la levure.&#10;Ajouter l'eau tiède progressivement.&#10;Pétrir 10 minutes." required></textarea>
+          <p class="fg-hint">Une étape par ligne</p>
+        </div>
+        <div class="fg">
+          <label for="rNo">Astuces & notes</label>
+          <textarea id="rNo" rows="2" placeholder="Conseils, variantes, secrets..."></textarea>
+        </div>
+        <button type="submit" class="m-save" id="mSaveBtn">enregistrer la recette</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ── DATA ── */
+const DEFAULT_CATS=[
+  {id:'pains',label:'Pains',icon:'🍞'},
+  {id:'soupes',label:'Soupes',icon:'🥣'},
+  {id:'salades',label:'Salades',icon:'🥗'},
+  {id:'tartes-salees',label:'Tartes salées',icon:'🧅'},
+  {id:'tajines',label:'Tajines',icon:'🍲'},
+  {id:'gateaux',label:'Gâteaux',icon:'🎂'},
+  {id:'tartes-sucrees',label:'Tartes sucrées',icon:'🥧'},
+  {id:'cakes',label:'Cakes',icon:'🍰'},
+];
+
+function loadCats(){try{return JSON.parse(localStorage.getItem('rec-cats-v1')||'null')||DEFAULT_CATS;}catch{return DEFAULT_CATS;}}
+function saveCats(c){try{localStorage.setItem('rec-cats-v1',JSON.stringify(c));}catch{}}
+let CATS=loadCats();
+
+function loadRecs(){try{return JSON.parse(localStorage.getItem('rec-v3')||'[]');}catch{return[];}}
+function saveRecs(r){try{localStorage.setItem('rec-v3',JSON.stringify(r));}catch{}}
+
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+let sortMode='date'; // 'date' | 'alpha'
+
+/* ── RENDER ── */
+function sortedRecs(arr){
+  if(sortMode==='alpha') return [...arr].sort((a,b)=>a.name.localeCompare(b.name,'fr'));
+  return arr; // date = insertion order
+}
+
+function render(){
+  rebuildNav();
+  rebuildSelect();
+  const recs=loadRecs();
+  const main=document.getElementById('main');
+  main.innerHTML='';
+
+  CATS.forEach((cat,idx)=>{
+    const catR=sortedRecs(recs.filter(r=>r.category===cat.id));
+    const sec=document.createElement('section');
+    sec.className='cat-section';sec.id=cat.id;
+
+    // head
+    const head=document.createElement('div');
+    head.className='cat-head';
+    const isDefault=DEFAULT_CATS.some(d=>d.id===cat.id);
+    head.innerHTML=`
+      <span style="font-size:1.25rem" aria-hidden="true">${cat.icon}</span>
+      <h2 class="cat-label">${esc(cat.label)}</h2>
+      <span class="cat-count">${catR.length}</span>
+      <div class="cat-line"></div>
+      <div class="cat-actions">
+        <button class="cat-action-btn" data-move="up" title="Monter" ${idx===0?'disabled style="opacity:.15;cursor:default"':''}>↑</button>
+        <button class="cat-action-btn" data-move="down" title="Descendre" ${idx===CATS.length-1?'disabled style="opacity:.15;cursor:default"':''}>↓</button>
+        ${!isDefault?`<button class="cat-action-btn del" data-delcat="${esc(cat.id)}" title="Supprimer la catégorie">✕</button>`:''}
+      </div>`;
+
+    head.querySelectorAll('[data-move]').forEach(btn=>{
+      btn.addEventListener('click',e=>{
+        e.stopPropagation();
+        const dir=btn.dataset.move;
+        const i=CATS.findIndex(c=>c.id===cat.id);
+        if(dir==='up'&&i>0){[CATS[i-1],CATS[i]]=[CATS[i],CATS[i-1]];}
+        else if(dir==='down'&&i<CATS.length-1){[CATS[i],CATS[i+1]]=[CATS[i+1],CATS[i]];}
+        saveCats(CATS);render();
+        setTimeout(()=>document.getElementById(cat.id)?.scrollIntoView({behavior:'smooth',block:'start'}),50);
+      });
+    });
+    const delCatBtn=head.querySelector('[data-delcat]');
+    if(delCatBtn){
+      delCatBtn.addEventListener('click',e=>{
+        e.stopPropagation();
+        if(!confirm(`Supprimer la catégorie "${cat.label}" et toutes ses recettes ?`))return;
+        CATS=CATS.filter(c=>c.id!==cat.id);
+        saveCats(CATS);
+        saveRecs(loadRecs().filter(r=>r.category!==cat.id));
+        render();
+      });
+    }
+    sec.appendChild(head);
+
+    // grid
+    const grid=document.createElement('div');
+    grid.className='cards';
+    catR.forEach(r=>{
+      const c=document.createElement('article');
+      c.className='r-card';c.tabIndex=0;
+      c.innerHTML=`<h3 class="r-name">${esc(r.name)}</h3>
+        <div class="r-meta">
+          ${r.time?`<span>⏱ ${esc(r.time)}</span>`:''}
+          ${r.servings?`<span>· ${esc(r.servings)}</span>`:''}
+        </div>`;
+      c.addEventListener('click',()=>openPanel(r));
+      c.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')openPanel(r);});
+      grid.appendChild(c);
+    });
+    const ab=document.createElement('button');
+    ab.className='add-btn';
+    ab.innerHTML=`<span style="font-size:.95rem">＋</span> ajouter`;
+    ab.addEventListener('click',()=>openModal(cat.id));
+    grid.appendChild(ab);
+    sec.appendChild(grid);
+    main.appendChild(sec);
+  });
+
+  // add cat btn
+  const wrap=document.createElement('div');
+  wrap.className='add-cat-wrap';
+  wrap.innerHTML=`<button class="add-cat-btn">＋ nouvelle catégorie</button>`;
+  wrap.querySelector('button').addEventListener('click',addCat);
+  main.appendChild(wrap);
+
+  initObs();
+}
+
+function rebuildNav(){
+  const nl=document.getElementById('navList');
+  if(!nl)return;
+  nl.innerHTML=CATS.map(c=>`<li><a href="#${c.id}" data-catid="${c.id}"><span class="ni">${c.icon}</span>${esc(c.label)}</a></li>`).join('');
+  nl.querySelectorAll('a').forEach(a=>{
+    a.addEventListener('click',e=>{
+      e.preventDefault();
+      const id=a.dataset.catid;
+      const sec=document.getElementById(id);
+      if(!sec)return;
+      const navH=document.querySelector('.nav-wrap')?.offsetHeight||56;
+      const y=sec.getBoundingClientRect().top+window.scrollY-navH-12;
+      window.scrollTo({top:y,behavior:'smooth'});
+    });
+  });
+}
+
+function rebuildSelect(){
+  const sel=document.getElementById('rC');
+  if(!sel)return;
+  const cur=sel.value;
+  sel.innerHTML='<option value="">— choisir —</option>'+CATS.map(c=>`<option value="${esc(c.id)}">${esc(c.label)}</option>`).join('');
+  if(cur)sel.value=cur;
+}
+
+/* ── ADD CAT ── */
+function addCat(){
+  const name=prompt('Nom de la nouvelle catégorie :');
+  if(!name||!name.trim())return;
+  const label=name.trim();
+  const id=label.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+  if(CATS.find(c=>c.id===id)){alert('Cette catégorie existe déjà.');return;}
+  const icons=['🍽️','🥘','🫕','🧆','🥙','🫔','🍜','🍱','🥗','🫙'];
+  CATS=[...CATS,{id,label,icon:icons[Math.floor(Math.random()*icons.length)]}];
+  saveCats(CATS);
+  render();
+  setTimeout(()=>document.getElementById(id)?.scrollIntoView({behavior:'smooth',block:'start'}),80);
+}
+
+/* ── PANEL ── */
+let currentRec=null;
+function openPanel(r){
+  currentRec=r;
+  const cat=CATS.find(c=>c.id===r.category);
+  document.getElementById('pTitle').textContent=r.name;
+  document.getElementById('pCat').textContent=cat?cat.label:'';
+
+  // action buttons in header
+  document.getElementById('pHBtns').innerHTML=
+    `<button class="p-hbtn" id="pEdit">✏️ modifier</button>
+     <button class="p-hbtn del" id="pDel">🗑 supprimer</button>`;
+  document.getElementById('pEdit').addEventListener('click',()=>{closePanel();openModal(r.category,r);});
+  document.getElementById('pDel').addEventListener('click',()=>{
+    if(!confirm(`Supprimer "${r.name}" ?`))return;
+    saveRecs(loadRecs().filter(x=>x.id!==r.id));
+    closePanel();render();
+  });
+
+  let meta='';
+  if(r.time||r.servings){
+    meta=`<div class="p-meta">
+      ${r.time?`<div class="pmi"><strong>${esc(r.time)}</strong><small>préparation</small></div>`:''}
+      ${r.servings?`<div class="pmi"><strong>${esc(r.servings)}</strong><small>portions</small></div>`:''}
+    </div>`;
+  }
+  const ings=r.ingredients.map(i=>`<li><span>${esc(i.name)}</span><span class="iqty">${esc(i.qty||'')}</span></li>`).join('');
+  const steps=r.steps.map((s,i)=>`<li><span class="sn">${i+1}</span><span>${esc(s)}</span></li>`).join('');
+  document.getElementById('pBody').innerHTML=`
+    ${meta}
+    <p class="p-sec">ingrédients</p>
+    <ul class="ing-ul">${ings}</ul>
+    <p class="p-sec">préparation</p>
+    <ol class="steps-ol">${steps}</ol>
+    ${r.notes?`<div class="p-note">${esc(r.notes)}</div>`:''}`;
+
+  document.getElementById('ov').classList.add('on');
+  document.getElementById('panel').classList.add('on');
+  document.body.style.overflow='hidden';
+  document.getElementById('pClose').focus();
+}
+function closePanel(){
+  document.getElementById('panel').classList.remove('on');
+  document.getElementById('ov').classList.remove('on');
+  document.body.style.overflow='';
+  currentRec=null;
+}
+document.getElementById('pClose').addEventListener('click',closePanel);
+document.getElementById('ov').addEventListener('click',closePanel);
+
+/* ── MODAL ADD / EDIT ── */
+let editingId=null;
+function openModal(catId,rec=null){
+  editingId=rec?rec.id:null;
+  document.getElementById('mTitle').textContent=rec?'modifier la recette':'nouvelle recette';
+  document.getElementById('mSaveBtn').textContent=rec?'enregistrer les modifications':'enregistrer la recette';
+  document.getElementById('rForm').reset();
+  document.getElementById('rId').value=rec?rec.id:'';
+  document.getElementById('rC').value=catId;
+  if(rec){
+    document.getElementById('rN').value=rec.name||'';
+    document.getElementById('rT').value=rec.time||'';
+    document.getElementById('rP').value=rec.servings||'';
+    document.getElementById('rI').value=(rec.ingredients||[]).map(i=>i.qty?`${i.name} : ${i.qty}`:i.name).join('\n');
+    document.getElementById('rS').value=(rec.steps||[]).join('\n');
+    document.getElementById('rNo').value=rec.notes||'';
+  }
+  document.getElementById('mWrap').classList.add('on');
+  document.body.style.overflow='hidden';
+  setTimeout(()=>document.getElementById('rN').focus(),50);
+}
+function closeModal(){
+  document.getElementById('mWrap').classList.remove('on');
+  document.body.style.overflow='';
+  editingId=null;
+}
+document.getElementById('mClose').addEventListener('click',closeModal);
+document.getElementById('mWrap').addEventListener('click',e=>{if(e.target===document.getElementById('mWrap'))closeModal();});
+
+document.getElementById('rForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const name=document.getElementById('rN').value.trim();
+  const cat=document.getElementById('rC').value;
+  const iRaw=document.getElementById('rI').value.trim();
+  const sRaw=document.getElementById('rS').value.trim();
+  if(!name||!cat||!iRaw||!sRaw)return;
+  const ingredients=iRaw.split('\n').filter(l=>l.trim()).map(l=>{
+    const p=l.split(':');return{name:p[0].trim(),qty:p.slice(1).join(':').trim()};
+  });
+  const steps=sRaw.split('\n').filter(l=>l.trim());
+  const id=editingId||('u-'+Date.now());
+  const r={id,name,category:cat,time:document.getElementById('rT').value.trim(),servings:document.getElementById('rP').value.trim(),ingredients,steps,notes:document.getElementById('rNo').value.trim()};
+  let stored=loadRecs();
+  if(editingId) stored=stored.map(x=>x.id===editingId?r:x);
+  else stored.push(r);
+  saveRecs(stored);
+  closeModal();
+  render();
+  setTimeout(()=>document.getElementById(cat)?.scrollIntoView({behavior:'smooth',block:'start'}),80);
+});
+
+/* ── SORT ── */
+document.getElementById('sortDate').addEventListener('click',()=>{
+  sortMode='date';
+  document.getElementById('sortDate').classList.add('on');
+  document.getElementById('sortAlpha').classList.remove('on');
+  render();
+});
+document.getElementById('sortAlpha').addEventListener('click',()=>{
+  sortMode='alpha';
+  document.getElementById('sortAlpha').classList.add('on');
+  document.getElementById('sortDate').classList.remove('on');
+  render();
+});
+
+/* ── SEARCH ── */
+document.getElementById('searchInput').addEventListener('input',e=>{
+  const q=e.target.value.trim().toLowerCase();
+  if(!q){render();return;}
+  const recs=loadRecs();
+  const results=recs.filter(r=>r.name.toLowerCase().includes(q));
+  const main=document.getElementById('main');
+  main.innerHTML='';
+  if(!results.length){
+    main.innerHTML=`<p style="text-align:center;color:var(--ink-soft);padding:3rem 0;font-size:.88rem;">Aucune recette trouvée pour « ${esc(q)} »</p>`;
+    return;
+  }
+  // group by cat
+  const byCat={};
+  results.forEach(r=>{(byCat[r.category]=byCat[r.category]||[]).push(r);});
+  CATS.forEach(cat=>{
+    if(!byCat[cat.id])return;
+    const sec=document.createElement('section');
+    sec.className='cat-section';sec.id=cat.id;
+    sec.innerHTML=`<div class="cat-head"><span style="font-size:1.25rem">${cat.icon}</span><h2 class="cat-label">${esc(cat.label)}</h2><span class="cat-count">${byCat[cat.id].length}</span><div class="cat-line"></div></div>`;
+    const grid=document.createElement('div');grid.className='cards';
+    byCat[cat.id].forEach(r=>{
+      const c=document.createElement('article');
+      c.className='r-card';c.tabIndex=0;
+      // highlight match
+      const hi=r.name.replace(new RegExp(`(${q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')})`, 'gi'),'<mark style="background:var(--ocre-lt);border-radius:2px;padding:0 1px">$1</mark>');
+      c.innerHTML=`<h3 class="r-name">${hi}</h3><div class="r-meta">${r.time?`<span>⏱ ${esc(r.time)}</span>`:''}${r.servings?`<span>· ${esc(r.servings)}</span>`:''}</div>`;
+      c.addEventListener('click',()=>openPanel(r));
+      c.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')openPanel(r);});
+      grid.appendChild(c);
+    });
+    sec.appendChild(grid);
+    main.appendChild(sec);
+  });
+});
+
+/* ── KEYBOARD ── */
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Escape')return;
+  if(document.getElementById('panel').classList.contains('on'))closePanel();
+  else if(document.getElementById('mWrap').classList.contains('on'))closeModal();
+});
+
+/* ── NAV OBSERVER ── */
+function initObs(){
+  const obs=new IntersectionObserver(entries=>{
+    entries.forEach(en=>{
+      const a=document.querySelector(`.nav-list a[href="#${en.target.id}"]`);
+      if(a)a.classList.toggle('active',en.isIntersecting);
+    });
+  },{rootMargin:'-10% 0px -78% 0px'});
+  document.querySelectorAll('.cat-section').forEach(s=>obs.observe(s));
+}
+
+render();
+</script>
+</body>
+</html>
